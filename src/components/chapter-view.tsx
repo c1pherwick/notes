@@ -1,0 +1,471 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import {
+  FileText,
+  BookOpen,
+  ClipboardList,
+  Newspaper,
+  Star,
+  CheckCircle2,
+  XCircle,
+  Info,
+  ExternalLink,
+  MoveUpRight,
+  ChevronDown,
+} from "lucide-react";
+import type { Chapter, Content, Note, Question, Subject } from "@/lib/types";
+import { isModel } from "@/lib/types";
+import { cn, formatDate, driveOpenUrl, isDriveUrl, looksLikeHtml, slugify } from "@/lib/utils";
+
+type PaperGroup = { id: string; name: string; items: Question[] };
+import { Badge } from "@/components/ui/badge";
+import { NoteTextView, DriveEmbed } from "@/components/note-view";
+import { AdUnit } from "@/components/ads/ad-unit";
+
+type TabKey = "notes" | "mcq" | "important" | "modelpast";
+
+const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
+  { key: "notes", label: "Notes", icon: <BookOpen className="h-4 w-4" /> },
+  { key: "mcq", label: "MCQs", icon: <ClipboardList className="h-4 w-4" /> },
+  { key: "important", label: "Important", icon: <Star className="h-4 w-4" /> },
+  { key: "modelpast", label: "Model Questions", icon: <Newspaper className="h-4 w-4" /> },
+];
+
+export function ChapterView({
+  content,
+  subject,
+  chapter,
+  classId: classIdProp,
+  streamId,
+}: {
+  content: Content;
+  subject: Subject;
+  chapter: Chapter;
+  classId?: string;
+  streamId?: string;
+}) {
+  const [tab, setTab] = useState<TabKey>("notes");
+  const classId = classIdProp ?? subject.classId;
+  const subjectId = subject.id;
+
+  const notes = useMemo(() => {
+    const chapterNotes = content.notes
+      .filter((n) => n.chapterId === chapter.id && n.published !== false)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+    return chapterNotes;
+  }, [content, chapter.id]);
+
+  const mcqs = useMemo(
+    () => content.questions.filter((q) => q.chapterId === chapter.id && q.kind === "mcq"),
+    [content, chapter.id],
+  );
+
+  const modelPast = useMemo(() => {
+    const list = content.questions.filter(
+      (q) => q.chapterId === chapter.id && (q.kind === "model" || q.kind === "past"),
+    );
+    const byPaper = new Map<string, Question[]>();
+    for (const q of list) {
+      const key = q.paper || (isModel(q) ? "Model Questions" : "Past Papers");
+      const arr = byPaper.get(key) ?? [];
+      arr.push(q);
+      byPaper.set(key, arr);
+    }
+    return Array.from(byPaper.entries())
+      .map(([name, items]) => ({
+        id: slugify(name),
+        name,
+        items: items.sort((a, b) => (b.year ?? "").localeCompare(a.year ?? "")),
+      }))
+      .sort((a, b) => (b.items[0]?.year ?? "").localeCompare(a.items[0]?.year ?? ""));
+  }, [content, chapter.id]);
+
+  const important = useMemo(
+    () =>
+      content.questions
+        .filter((q) => q.chapterId === chapter.id && q.kind === "important")
+        .sort((a, b) => (b.marks ?? 0) - (a.marks ?? 0)),
+    [content, chapter.id],
+  );
+
+  const counts = {
+    notes: notes.length,
+    mcq: mcqs.length,
+    modelpast: modelPast.reduce((a, g) => a + g.items.length, 0),
+    important: important.length,
+  };
+
+  return (
+    <div className="min-w-0">
+      {/* Header */}
+      <header className="mb-8">
+        <p className="mb-2 text-xs font-bold uppercase tracking-widest text-primary">
+          {subject.name}
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          {chapter.name}
+        </h1>
+        {chapter.description && (
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            {chapter.description}
+          </p>
+        )}
+      </header>
+
+      {/* Tabs - NEB purple style */}
+      <div
+        role="tablist"
+        aria-label="Chapter content"
+        className="sticky top-[80px] z-10 -mx-4 mb-8 overflow-x-auto border-b border-border bg-white/90 px-4 backdrop-blur dark:bg-background/90 sm:mx-0 sm:px-0"
+      >
+        <div className="flex gap-0">
+          {TABS.map((t) => {
+            const active = tab === t.key;
+            const count = counts[t.key];
+            return (
+              <button
+                key={t.key}
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(t.key)}
+                className={cn(
+                  "relative flex items-center gap-1.5 whitespace-nowrap px-4 py-3 text-sm font-semibold transition-colors",
+                  active
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t.icon}
+                <span className="hidden sm:inline">{t.label}</span>
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 py-0.5 text-[11px] font-bold",
+                    active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {count}
+                </span>
+                {active && (
+                  <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Tab Content */}
+      <div className="animate-in-fade">
+        {tab === "notes" && <NotesPanel notes={notes} />}
+        {tab === "mcq" && <McqPanel mcqs={mcqs} />}
+        {tab === "important" && <ImportantPanel questions={important} />}
+        {tab === "modelpast" && <ModelPastPanel classId={classId} streamId={streamId} subjectId={subjectId} chapter={chapter} groups={modelPast} />}
+      </div>
+    </div>
+  );
+}
+
+function NotesPanel({ notes }: { notes: Note[] }) {
+  if (notes.length === 0) {
+    return <EmptyState label="No notes in this chapter yet." />;
+  }
+  return (
+    <div className="space-y-6">
+      {notes.map((note, i) => (
+        <div key={note.id} className="contents">
+          <NoteCard note={note} />
+          {i === 0 && notes.length > 1 && (
+            <AdUnit slot="chapter-mid" className="max-w-3xl" />
+          )}
+        </div>
+      ))}
+      <AdUnit slot="chapter-bottom" className="max-w-3xl" />
+    </div>
+  );
+}
+
+function NoteCard({ note }: { note: Note }) {
+  return (
+    <div className="animate-in-fade overflow-hidden rounded-xl border border-border bg-[#f9f9f9] p-6 transition-shadow hover:shadow-md dark:bg-card sm:p-8">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <h3 className="flex items-center gap-2 text-lg font-bold leading-snug text-foreground">
+          <FileText className="h-5 w-5 shrink-0 text-primary" />
+          {note.title}
+        </h3>
+        <Badge variant={note.kind === "drive" ? "success" : "secondary"}>
+          {note.kind === "both" ? "Text + Drive" : note.kind === "drive" ? "Drive" : "Text"}
+        </Badge>
+      </div>
+      <p className="mb-5 text-xs text-muted-foreground">Updated {formatDate(note.updatedAt)}</p>
+      <NoteBody note={note} />
+    </div>
+  );
+}
+
+function NoteBody({ note }: { note: Note }) {
+  const text =
+    note.kind === "text" || note.kind === "both" ? note.content : "";
+  const driveUrl =
+    note.driveUrl ??
+    (note.kind === "drive" && isDriveUrl(note.content) ? note.content : "");
+  if (!text.trim() && !driveUrl) {
+    return <p className="text-sm text-muted-foreground">No content in this note yet.</p>;
+  }
+  return (
+    <div className="space-y-4">
+      {text.trim() ? (
+        looksLikeHtml(text) ? (
+          <div className="note-html" dangerouslySetInnerHTML={{ __html: text }} />
+        ) : (
+          <NoteTextView content={text} />
+        )
+      ) : null}
+      {driveUrl ? <DriveEmbed url={driveUrl} /> : null}
+    </div>
+  );
+}
+
+function McqPanel({ mcqs }: { mcqs: Question[] }) {
+  const [answered, setAnswered] = useState<Record<string, string>>({});
+  const total = mcqs.length;
+  const done = Object.keys(answered).length;
+
+  if (total === 0) return <EmptyState label="No MCQs for this chapter yet." />;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between rounded-lg bg-[#f9f9f9] px-4 py-2.5 text-sm dark:bg-card">
+        <span className="text-muted-foreground">Try answering in your head before peeking!</span>
+        <span className="font-bold text-primary">
+          {done}/{total}
+        </span>
+      </div>
+      {mcqs.map((q, i) => (
+        <McqCard key={q.id} q={q} index={i} selected={answered[q.id]} onSelect={(k) => setAnswered((s) => ({ ...s, [q.id]: k }))} />
+      ))}
+    </div>
+  );
+}
+
+function McqCard({
+  q,
+  index,
+  selected,
+  onSelect,
+}: {
+  q: Question;
+  index: number;
+  selected?: string;
+  onSelect: (key: string) => void;
+}) {
+  const revealed = Boolean(selected);
+  return (
+    <div className="animate-in-fade overflow-hidden rounded-xl border border-border bg-[#f9f9f9] p-5 dark:bg-card">
+      <div className="mb-3 flex items-center gap-2">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+          {index + 1}
+        </span>
+        {q.marks ? <Badge variant="outline">{q.marks} mark{q.marks > 1 ? "s" : ""}</Badge> : null}
+      </div>
+      <p className="mb-4 text-sm font-semibold leading-6 text-foreground">{q.prompt}</p>
+      <div className="grid gap-2">
+        {(q.options ?? []).map((opt) => {
+          const isCorrect = q.answer === opt.key;
+          const isSelected = selected === opt.key;
+          const state = !revealed
+            ? "idle"
+            : isSelected
+              ? isCorrect
+                ? "correct"
+                : "wrong"
+              : isCorrect
+                ? "correct"
+                : "idle";
+          return (
+            <button
+              key={opt.key}
+              type="button"
+              disabled={revealed}
+              onClick={() => onSelect(opt.key)}
+              className={cn(
+                "flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm font-medium transition-all",
+                state === "idle" && "border-border bg-white hover:border-primary/40 hover:bg-primary/5 dark:bg-background",
+                state === "correct" && "border-success bg-success/10 text-success",
+                state === "wrong" && "border-destructive bg-destructive/10 text-destructive",
+                revealed && !isSelected && !isCorrect && "opacity-50",
+              )}
+            >
+              <span
+                className={cn(
+                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                  state === "correct" && "bg-success text-success-foreground",
+                  state === "wrong" && "bg-destructive text-destructive-foreground",
+                  state === "idle" && "bg-primary/10 text-primary",
+                )}
+              >
+                {state === "correct" ? <CheckCircle2 className="h-4 w-4" /> : state === "wrong" ? <XCircle className="h-4 w-4" /> : opt.key}
+              </span>
+              <span>{opt.text}</span>
+            </button>
+          );
+        })}
+      </div>
+      {revealed && (
+        <div
+          className={cn(
+            "mt-3 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium",
+            q.answer === selected ? "border-success/40 bg-success/5 text-success" : "border-warning/40 bg-warning/5 text-warning",
+          )}
+        >
+          {q.answer === selected ? (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          ) : (
+            <Info className="mt-0.5 h-4 w-4 shrink-0" />
+          )}
+          <div>
+            <span className="font-bold">
+              {q.answer === selected ? "Correct!" : `Correct answer: ${q.answer}`}
+            </span>
+            {q.explanation && (
+              <p className="mt-0.5 text-muted-foreground">{q.explanation}</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ModelPastPanel({
+  classId,
+  streamId,
+  subjectId,
+  chapter,
+  groups,
+}: {
+  classId: string;
+  streamId?: string;
+  subjectId: string;
+  chapter: Chapter;
+  groups: PaperGroup[];
+}) {
+  if (groups.length === 0) return <EmptyState label="No model questions here yet." />;
+  return (
+    <div className="space-y-3">
+      {groups.map((group) => {
+        const paperFile = group.items.find((q) => q.driveUrl)?.driveUrl;
+        const openUrl = paperFile ? driveOpenUrl(paperFile) : null;
+        const questions = group.items.filter((q) => q.prompt.trim());
+        return (
+          <div key={group.id} className="animate-in-fade overflow-hidden rounded-xl border border-border bg-[#f9f9f9] transition-all hover:shadow-md dark:bg-card">
+            <Link
+              href={`/classes/${classId}/${streamId}/${subjectId}/${chapter.id}/papers/${group.id}`}
+              className="group flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-white/60 dark:hover:bg-background/60"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Newspaper className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-bold text-foreground">{group.name}</span>
+                  {isModel(group.items[0]) && <Badge variant="warning">Model</Badge>}
+                  {group.items[0]?.year && <Badge variant="secondary">{group.items[0].year}</Badge>}
+                </span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
+                  {questions.length} question{questions.length === 1 ? "" : "s"}
+                  {paperFile ? " · paper file attached" : ""}
+                </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-2">
+                {openUrl && (
+                  <a
+                    href={openUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-1 text-xs font-semibold text-muted-foreground transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                  >
+                    <ExternalLink className="h-3 w-3" /> Drive
+                  </a>
+                )}
+                <MoveUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+              </span>
+            </Link>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ImportantPanel({ questions }: { questions: Question[] }) {
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  if (questions.length === 0) return <EmptyState label="No important questions pinned yet." />;
+  return (
+    <div className="space-y-3">
+      {questions.map((q, i) => {
+        const isOpen = open.has(q.id);
+        return (
+          <div key={q.id} className="animate-in-fade overflow-hidden rounded-xl border border-border bg-[#f9f9f9] dark:bg-card">
+            <button
+              type="button"
+              onClick={() => toggle(q.id)}
+              className="flex w-full items-start gap-3 px-5 py-4 text-left transition-colors hover:bg-white/60 dark:hover:bg-background/60"
+              aria-expanded={isOpen}
+            >
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-warning/15 text-xs font-bold text-warning">
+                {i + 1}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-1.5">
+                  {q.marks ? <Badge variant="warning">{q.marks} marks</Badge> : null}
+                  {q.tags.map((t) => (
+                    <Badge key={t} variant="outline">{t}</Badge>
+                  ))}
+                </span>
+                <span className="mt-1.5 block text-sm font-semibold leading-6 text-foreground">{q.prompt}</span>
+              </span>
+              <ChevronDown
+                className={cn(
+                  "mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200",
+                  isOpen && "rotate-180",
+                )}
+              />
+            </button>
+            {isOpen && (
+              <div className="border-t border-border bg-white px-5 py-4 dark:bg-background">
+                {q.answer ? (
+                  <div className="text-sm leading-6 text-foreground">
+                    <span className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-primary">Answer</span>
+                    <p className="whitespace-pre-line">{q.answer}</p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No answer has been added yet.</p>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function EmptyState({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-20 text-center">
+      <BookOpen className="h-8 w-8 text-muted-foreground/40" />
+      <p className="mt-3 text-sm text-muted-foreground">{label}</p>
+    </div>
+  );
+}
