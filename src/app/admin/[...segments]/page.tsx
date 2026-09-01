@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getContent } from "@/lib/store";
 import { isAdmin } from "@/lib/auth";
-import { AdminLoginForm } from "@/components/admin/admin-login";
-import AdminDashboard from "@/components/admin/admin-dashboard";
+import { AdminLoginForm } from "@/app/admin/_components/admin-login";
+import AdminDashboard from "@/app/admin/_components/admin-dashboard";
 import { findClassBySlugOrId, findStreamBySlugOrId, findSubjectBySlugOrId, findChapterBySlugOrId } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";

@@ -7,7 +7,7 @@ import {
   BookOpen, ChevronDown, ChevronRight, LayoutDashboard, Menu, Plus, X,
   MessageSquare, BarChart3, RefreshCw, Sun, Moon, ExternalLink,
 } from "lucide-react";
-import { useAdmin } from "@/components/admin/admin-provider";
+import { useAdmin } from "@/app/admin/_components/admin-provider";
 
 /* ── Persistent localStorage hook ── */
 function usePersist<T>(key: string, init: T): [T, (v: T) => void] {

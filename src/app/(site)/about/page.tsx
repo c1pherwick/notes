@@ -1,162 +1,229 @@
 import Link from "next/link";
-import type { Metadata } from "next";
-import { Info, Target, Rocket, Sparkles } from "lucide-react";
+import { BookOpen, Target, Users } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "About NEB Notes - Free Class 11 & 12 Notes Nepal",
-  description: "About NEB Notes nebnotes.tech - a trusted resource site providing free NEB notes for Class 11 & 12 students in Nepal. Founded 2022. Science, Management, Humanities.",
-  keywords: ["about NEB notes", "NEB notes Nepal", "NEB Class 11", "NEB Class 12", "free NEB study materials"],
-  alternates: { canonical: "https://nebnotes.tech/about" },
-  openGraph: {
-    title: "About NEB Notes",
-    description: "Learn about NEB Notes - a free educational resource platform for NEB Class 11 & 12 students in Nepal.",
-    url: "https://nebnotes.tech/about",
-  },
+export const metadata = {
+  title: "About | NEB NOTES",
+  description:
+    "Learn about NEB NOTES, a student-built educational platform by students of Xavier Academy 24 Sci D.",
 };
 
 export default function AboutPage() {
-  const aboutSchema = {
-    "@context": "https://schema.org",
-    "@type": "AboutPage",
-    name: "About NEB Notes",
-    description: "NEB Notes is a trusted resource site and learning platform for Class 11 and 12 students in Nepal.",
-    url: "https://nebnotes.tech/about",
-    mainEntity: {
-      "@type": "EducationalOrganization",
-      name: "NEB Notes",
-      foundingDate: "2022",
-      url: "https://nebnotes.tech",
-    },
-  };
-
   return (
-    <div className="min-h-screen" style={{ background: "var(--md-surface)" }}>
-      {/* Hero */}
-      <section className="relative overflow-hidden" style={{ borderBottom: "1px solid var(--md-outline-variant)" }}>
-        <div className="absolute inset-0" style={{ background: "linear-gradient(160deg, var(--md-primary-container) 0%, var(--md-surface) 100%)" }} />
-        <div className="pointer-events-none absolute -top-10 -right-10 h-[360px] w-[360px] rounded-full" style={{ background: "radial-gradient(circle, rgba(26,115,232,0.12) 0%, transparent 70%)" }} />
-        <div className="relative mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <nav className="mb-6 text-sm" style={{ color: "var(--md-on-surface-variant)" }}>
-            <Link href="/" className="transition-colors hover:text-primary">Home</Link>
-            <span className="mx-2">/</span>
-            <span className="font-medium" style={{ color: "var(--md-on-surface)" }}>About</span>
-          </nav>
-          <div className="flex items-center gap-4">
-            <span className="md-stat-card-icon" style={{ background: "var(--md-primary-container)", color: "var(--md-on-primary-container)" }}>
-              <Info className="h-6 w-6" />
-            </span>
-            <h1 className="md-display-small sm:md-display-medium tracking-tight" style={{ color: "var(--md-on-surface)" }}>
-              About <span style={{ color: "var(--md-primary)" }}>Us</span>
-            </h1>
-          </div>
+    <main>
+      {/* Header */}
+      <section
+        style={{
+          borderBottom: "1px solid var(--md-outline-variant)",
+          padding: "52px 16px",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 760,
+            margin: "0 auto",
+          }}
+        >
+          <h1
+            className="md-display-small"
+            style={{
+              margin: 0,
+              fontWeight: 750,
+              color: "var(--md-on-surface)",
+            }}
+          >
+            About NEB NOTES
+          </h1>
+
+          <p
+            className="md-body-large"
+            style={{
+              margin: "12px 0 0",
+              maxWidth: 650,
+              color: "var(--md-on-surface-variant)",
+              lineHeight: 1.7,
+            }}
+          >
+            A simple educational platform built by students, for students.
+          </p>
         </div>
       </section>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }} />
+      {/* Content */}
+      <section
+        style={{
+          maxWidth: 760,
+          margin: "0 auto",
+          padding: "48px 16px 72px",
+        }}
+      >
+        {/* Who we are */}
+        <section style={{ marginBottom: 42 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              marginBottom: 12,
+            }}
+          >
+            <Users
+              className="h-5 w-5"
+              style={{ color: "var(--md-primary)" }}
+            />
 
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-        <div className="space-y-6 md-body-large leading-relaxed" style={{ color: "var(--md-on-surface-variant)" }}>
-          <p>
-            NEB Plus 2 Notes is a trusted resource site, a learning platform with educational and
-            learning resources for students studying in Class 11 and 12 in Nepal. This site is all
-            about providing quality and updated notes based on the latest curriculum issued by the
-            National Educational Board (NEB).
-          </p>
-
-          <div className="md-card md-card-elevated p-6">
-            <div className="mb-3 flex items-center gap-3">
-              <span className="md-stat-card-icon" style={{ background: "var(--md-primary-container)", color: "var(--md-primary)" }}>
-                <Sparkles className="h-4 w-4" />
-              </span>
-              <h2 className="md-title-large" style={{ color: "var(--md-on-surface)" }}>Why was this site founded?</h2>
-            </div>
-            <p>
-              The main goal of this site is to provide free and quality educational resources and
-              to improve the current educational method. NEB Plus 2 Notes is founded to provide
-              easier access to quality notes so that it helps reduce feelings of frustration, or
-              boredom that students may struggle with in a classroom setting.
-            </p>
+            <h2
+              className="md-headline-small"
+              style={{
+                margin: 0,
+                fontWeight: 700,
+                color: "var(--md-on-surface)",
+              }}
+            >
+              Who are we?
+            </h2>
           </div>
 
-          <p>
-            Textbooks alone can&apos;t quench the learning thirst of students. They need extra but
-            authentic and reliable sources to be helped. Easy availability of materials online makes
-            their study easier and handy. Students sometimes face problems while surfing different
-            sites online in search of particular study materials. This site is such a platform where
-            a reader can find himself or herself comfortable and relaxed.
+          <p
+            className="md-body-large"
+            style={{
+              margin: 0,
+              color: "var(--md-on-surface-variant)",
+              lineHeight: 1.8,
+            }}
+          >
+            We are students of Xavier Academy, 24 Sci D. We created NEB NOTES
+            to make study materials easier to find and access. The platform
+            is built from a student&apos;s perspective, focusing on resources
+            that are actually useful for studying.
           </p>
+        </section>
 
-          <p>
-            This site was officially founded in February 2022. Since then, we are continuously
-            providing notes/solutions for Compulsory English and Nepali for grades 11 and 12.
-          </p>
+        {/* Why */}
+        <section style={{ marginBottom: 42 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              marginBottom: 12,
+            }}
+          >
+            <Target
+              className="h-5 w-5"
+              style={{ color: "var(--md-primary)" }}
+            />
 
-          <div className="md-card md-card-elevated p-6">
-            <div className="mb-3 flex items-center gap-3">
-              <span className="md-stat-card-icon" style={{ background: "var(--md-tertiary-container)", color: "var(--md-tertiary)" }}>
-                <Target className="h-4 w-4" />
-              </span>
-              <h2 className="md-title-large" style={{ color: "var(--md-on-surface)" }}>Vision</h2>
-            </div>
-            <p>
-              The purpose of developing this site is all about providing students a brighter future
-              with plenty of knowledge that is going to be useful for their whole life. We want to
-              make each and every student independent by providing them education in the way it
-              should be provided.
-            </p>
+            <h2
+              className="md-headline-small"
+              style={{
+                margin: 0,
+                fontWeight: 700,
+                color: "var(--md-on-surface)",
+              }}
+            >
+              Why NEB NOTES?
+            </h2>
           </div>
 
-          <div className="md-card md-card-elevated p-6">
-            <div className="mb-3 flex items-center gap-3">
-              <span className="md-stat-card-icon" style={{ background: "var(--md-secondary-container)", color: "var(--md-on-secondary-container)" }}>
-                <Rocket className="h-4 w-4" />
-              </span>
-              <h2 className="md-title-large" style={{ color: "var(--md-on-surface)" }}>Future Goals</h2>
-            </div>
-            <ul className="space-y-2">
-              <li>• Provide free, variety and best contents for e-learning.</li>
-              <li>• Create a platform where every component of education merges.</li>
-              <li>• Provide multiple resources for teachers and students to teach and learn.</li>
-              <li>• Provide freedom to the students to learn whatever they want, wherever they are.</li>
-              <li>• Share and forward ideas to enhance the learning experience.</li>
-            </ul>
+          <p
+            className="md-body-large"
+            style={{
+              margin: 0,
+              color: "var(--md-on-surface-variant)",
+              lineHeight: 1.8,
+            }}
+          >
+            Finding good notes, books, questions and solutions can take a lot
+            of time. NEB NOTES brings these resources together in one place
+            so students can spend less time searching and more time learning.
+          </p>
+        </section>
+
+        {/* What we want */}
+        <section style={{ marginBottom: 42 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              marginBottom: 12,
+            }}
+          >
+            <BookOpen
+              className="h-5 w-5"
+              style={{ color: "var(--md-primary)" }}
+            />
+
+            <h2
+              className="md-headline-small"
+              style={{
+                margin: 0,
+                fontWeight: 700,
+                color: "var(--md-on-surface)",
+              }}
+            >
+              Our goal
+            </h2>
           </div>
 
-          <div className="md-card md-card-elevated p-6">
-            <div className="mb-3 flex items-center gap-3">
-              <span className="md-stat-card-icon" style={{ background: "var(--md-warning-container)", color: "#3e2e00" }}>
-                <Info className="h-4 w-4" />
-              </span>
-              <h2 className="md-title-large" style={{ color: "var(--md-on-surface)" }}>Conclusion</h2>
-            </div>
-            <p>
-              In case you need something which is not uploaded on this website and you fail to get
-              it from other educational websites, please inform us, we will try to provide the same
-              within 48 hours. We are working to help, not to irritate the students, parents and
-              teachers, so if you find any difficulty in getting contents, please specify us, we
-              will try to resolve it.
-            </p>
-            <p className="mt-3">
-              Also, if you have any doubt, suggestions or feedback about our services, then please
-              feel free to{" "}
-              <Link href="/contact" className="font-bold hover:underline" style={{ color: "var(--md-primary)" }}>
-                contact us
-              </Link>
-              . We will be happy to read your feedback.
-            </p>
+          <p
+            className="md-body-large"
+            style={{
+              margin: 0,
+              color: "var(--md-on-surface-variant)",
+              lineHeight: 1.8,
+            }}
+          >
+            NEB NOTES is not limited to one class or level. We want to
+            gradually build a useful collection of educational resources for
+            students of different classes, subjects and academic levels.
+          </p>
+        </section>
+
+        {/* Simple divider */}
+        <div
+          style={{
+            height: 1,
+            background: "var(--md-outline-variant)",
+            marginBottom: 28,
+          }}
+        />
+
+        {/* Closing */}
+        <div>
+          <p
+            className="md-body-large"
+            style={{
+              margin: 0,
+              color: "var(--md-on-surface)",
+              lineHeight: 1.8,
+              fontWeight: 500,
+            }}
+          >
+            NEB NOTES is a student project, and we are building it step by
+            step. Our aim is simple: make useful educational resources easier
+            for students to access.
+          </p>
+
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 12,
+              marginTop: 24,
+            }}
+          >
+            <Link href="/classes" className="md-btn md-btn-filled">
+              <BookOpen className="h-4 w-4" />
+              Browse Notes
+            </Link>
+
+            <Link href="/contact" className="md-btn md-btn-outlined">
+              Contact Us
+            </Link>
           </div>
         </div>
-
-        {/* Internal Links */}
-        <section className="mt-8 md-card md-card-filled p-5">
-          <h2 className="md-title-medium" style={{ color: "var(--md-on-surface)" }}>Explore NEB Notes</h2>
-          <div className="mt-3 flex flex-wrap gap-3">
-            <Link href="/classes" className="md-btn md-btn-text" style={{ height: 32, padding: "0 8px" }}>Browse All Classes →</Link>
-            <Link href="/contact" className="md-btn md-btn-text" style={{ height: 32, padding: "0 8px" }}>Contact Us →</Link>
-            <Link href="/privacy" className="md-btn md-btn-text" style={{ height: 32, padding: "0 8px" }}>Privacy Policy →</Link>
-          </div>
-        </section>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

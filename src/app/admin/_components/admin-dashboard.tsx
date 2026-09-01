@@ -9,9 +9,9 @@ import {
   Search, HelpCircle, FileText, BookOpen, Layers, Check,
   ListChecks, Star, ClipboardList, Upload, FolderOpen,
 } from "lucide-react";
-import { AdminShell } from "@/components/admin/admin-shell";
-import { useAdmin } from "@/components/admin/admin-provider";
-import { MarkdownEditor } from "@/components/admin/markdown-editor";
+import { AdminShell } from "@/app/admin/_components/admin-shell";
+import { useAdmin } from "@/app/admin/_components/admin-provider";
+import { MarkdownEditor } from "@/app/admin/_components/markdown-editor";
 import { useSnackbar } from "@/components/ui/snackbar";
 import * as api from "@/lib/admin-api";
 import type { Content, ClassRoom, Stream, Subject, Chapter, Note, Question } from "@/lib/types";

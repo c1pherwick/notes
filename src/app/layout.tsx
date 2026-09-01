@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { ExternalScripts } from "@/components/scripts";
+import { ExternalScripts } from "@/app/_components/scripts";
 
 const SITE = "https://nebnotes.tech";
 

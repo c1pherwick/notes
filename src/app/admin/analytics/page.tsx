@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminShell } from "@/app/admin/_components/admin-shell";
 import {
   BarChart3, Eye, Users, FileText, BookOpen, Globe, Monitor, Smartphone, Tablet,
   Search, TrendingUp, Clock, ArrowUpRight, ExternalLink, Hash,

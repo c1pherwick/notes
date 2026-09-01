@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getContent } from "@/lib/store";
 import { isAdmin } from "@/lib/auth";
-import { AdminProvider } from "@/components/admin/admin-provider";
+import { AdminProvider } from "@/app/admin/_components/admin-provider";
+import AdminLayoutWrapper from "@/app/admin/_components/admin-layout-wrapper";
 import "../admin-theme.css";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div data-admin style={{ minHeight: "100vh", background: "var(--md-surface)" }}>
       <AdminProvider initial={content}>
-        {children}
+        <AdminLayoutWrapper>{children}</AdminLayoutWrapper>
       </AdminProvider>
     </div>
   );

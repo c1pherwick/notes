@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminShell } from "@/app/admin/_components/admin-shell";
 import { Trash2, Eye, X, Mail, User, Clock, Inbox, ChevronUp, ChevronDown, Check } from "lucide-react";
 
 type Message = { id: string; name: string; email?: string; class_level?: string; class?: string; message: string; created_at?: string; createdAt: string; };

@@ -20,12 +20,12 @@ import { isModel } from "@/lib/types";
 import { cn, formatDate, driveOpenUrl, isDriveUrl, looksLikeHtml, slugify } from "@/lib/utils";
 import { trackChapterView, trackTabSwitch, trackNoteView, trackMcqAnswer } from "@/lib/analytics";
 import { getVariant, trackExposure, trackConversion } from "@/lib/ab-testing";
-import { CardGridLayout, ListLayout, ReaderLayout } from "@/components/note-layouts";
+import { CardGridLayout, ListLayout, ReaderLayout } from "@/app/(site)/_components/note-layouts";
 
 type PaperGroup = { id: string; name: string; items: Question[] };
 import { Badge } from "@/components/ui/badge";
-import { NoteTextView, DriveEmbed } from "@/components/note-view";
-import { ContentAd, InArticleAd, SectionBreakAd, StickyAd, AutoRelaxedAd } from "@/components/ads/ad-unit";
+import { NoteTextView, DriveEmbed } from "@/app/(site)/_components/note-view";
+import { ContentAd, InArticleAd, SectionBreakAd, StickyAd, AutoRelaxedAd } from "@/app/(site)/_components/ad-unit";
 
 type TabKey = "notes" | "mcq" | "important" | "modelpast";
 

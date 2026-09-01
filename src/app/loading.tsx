@@ -1,36 +1,76 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Loader2, Sparkles, CheckCircle, Shield, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
+import { GraduationCap } from "lucide-react";
 
 export default function Loading() {
-  const [loaded, setLoaded] = useState(false);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoaded(true), 2500);
+    const timer = setTimeout(() => setVisible(false), 800);
     return () => clearTimeout(timer);
   }, []);
 
-  if (loaded) return null;
+  if (!visible) return null;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
-      <div className="flex flex-col items-center gap-6 pt-8">
-        <Sparkles className="h-20 w-20 mb-4" style={{ animation: "spin 1s linear infinite" }} />
-        <h2 className="md-title-medium" style={{ fontWeight: 600 }}>NEB Notes</h2>
-        <p className="md-body-medium" style={{ maxWidth: 300, textAlign: "center" }}>
-          Loading study materials…
-        </p>
-      </div>
-      <div className="md-progress-linear w-full md:w-64 mt-8" style={{ borderRadius: 0 }}>
+    <div
+      className="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center"
+      style={{
+        background: "var(--md-surface)",
+        color: "var(--md-on-surface)",
+      }}
+    >
+      <div className="flex flex-col items-center">
+        {/* Logo */}
         <div
-          className="md-progress-linear-indeterminate"
-          style={{ position: "relative" }}
-        />
+          className="flex h-14 w-14 items-center justify-center rounded-2xl"
+          style={{
+            background: "var(--md-primary-container)",
+            color: "var(--md-primary)",
+          }}
+        >
+          <GraduationCap className="h-7 w-7" />
+        </div>
+
+        {/* Name */}
+        <h1
+          className="mt-4 text-lg font-bold tracking-tight"
+          style={{ color: "var(--md-on-surface)" }}
+        >
+          NEB NOTES
+        </h1>
+
+        {/* Loading indicator */}
+        <div
+          className="mt-5 h-1 w-32 overflow-hidden rounded-full"
+          style={{
+            background: "var(--md-surface-container-highest)",
+          }}
+        >
+          <div
+            className="h-full w-1/2 rounded-full"
+            style={{
+              background: "var(--md-primary)",
+              animation: "loading 1s ease-in-out infinite",
+            }}
+          />
+        </div>
       </div>
-      <p className="mt-4 text-[var(--md-on-primary-container)] text-sm">
-        Please wait while we load your materials
-      </p>
+
+      <style jsx>{`
+        @keyframes loading {
+          0% {
+            transform: translateX(-100%);
+          }
+          50% {
+            transform: translateX(100%);
+          }
+          100% {
+            transform: translateX(200%);
+          }
+        }
+      `}</style>
     </div>
   );
 }
