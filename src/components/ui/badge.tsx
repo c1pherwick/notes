@@ -11,14 +11,14 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold leading-4",
-        variant === "default" && "border-transparent bg-primary text-primary-foreground",
-        variant === "secondary" && "border-transparent bg-primary/10 text-primary",
-        variant === "outline" && "border-border bg-background text-muted-foreground",
-        variant === "success" && "border-transparent bg-success text-success-foreground",
-        variant === "warning" && "border-transparent bg-warning text-warning-foreground",
-        variant === "destructive" && "border-transparent bg-destructive text-destructive-foreground",
-        variant === "accent" && "border-transparent bg-accent text-accent-foreground",
+        "md-badge",
+        variant === "default" && "md-badge-filled",
+        variant === "secondary" && "md-badge-tonal",
+        variant === "outline" && "border border-[var(--md-outline)] text-[var(--md-on-surface-variant)] bg-transparent",
+        variant === "success" && "md-badge-success",
+        variant === "warning" && "md-badge-warning",
+        variant === "destructive" && "md-badge-error",
+        variant === "accent" && "md-badge-tonal",
         className,
       )}
       {...props}

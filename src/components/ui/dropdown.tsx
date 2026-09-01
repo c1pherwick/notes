@@ -18,18 +18,11 @@ export function Dropdown({
 
   useEffect(() => {
     if (!open) return;
-    const onDoc = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
+    const onDoc = (e: PointerEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", onDoc);
     document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
+    return () => { document.removeEventListener("pointerdown", onDoc); document.removeEventListener("keydown", onKey); };
   }, [open]);
 
   return (
@@ -40,9 +33,10 @@ export function Dropdown({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-          open && "bg-muted text-foreground",
+          "md-btn-icon",
+          open && "bg-[var(--md-secondary-container)] text-[var(--md-on-secondary-container)]",
         )}
+        style={{ width: 36, height: 36 }}
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>
@@ -50,9 +44,14 @@ export function Dropdown({
         <div
           role="menu"
           className={cn(
-            "absolute top-full z-50 mt-1 min-w-44 overflow-hidden rounded-xl border bg-card py-1 shadow-xl",
+            "absolute top-full z-50 mt-1 min-w-48 overflow-hidden rounded-[var(--md-shape-small)] py-1 md-anim-scale",
             align === "right" ? "right-0" : "left-0",
           )}
+          style={{
+            background: "var(--md-surface-container)",
+            boxShadow: "var(--md-elevation-2)",
+            border: "1px solid var(--md-outline-variant)",
+          }}
         >
           {children(() => setOpen(false))}
         </div>
@@ -78,11 +77,13 @@ export function DropdownItem({
       role="menuitem"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors",
-        danger ? "text-destructive hover:bg-destructive/10" : "text-foreground hover:bg-muted",
+        "flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-medium transition-colors md-state-layer",
+        danger
+          ? "text-[var(--md-error)] hover:bg-[var(--md-error-container)]"
+          : "text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]",
       )}
     >
-      {icon}
+      {icon && <span className="flex h-5 w-5 items-center justify-center shrink-0">{icon}</span>}
       {label}
     </button>
   );

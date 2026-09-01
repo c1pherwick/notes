@@ -9,6 +9,7 @@ import {
   deleteQuestion as dbDeleteQuestion,
   deleteStream as dbDeleteStream,
   deleteSubject as dbDeleteSubject,
+  setPosition,
   upsertCategory,
   upsertChapter,
   upsertClass,
@@ -210,4 +211,14 @@ export async function saveQuestion(q: QuestionInput): Promise<ActionResult> {
 
 export async function deleteQuestion(questionId: string): Promise<ActionResult> {
   return run(() => dbDeleteQuestion(questionId), "Failed to delete question.");
+}
+
+// ---------- Reorder ----------
+
+export async function reorderItem(
+  table: string,
+  id: string,
+  position: number,
+): Promise<ActionResult> {
+  return run(() => setPosition(table, id, position), "Failed to reorder.");
 }

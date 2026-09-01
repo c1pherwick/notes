@@ -5,27 +5,37 @@ import type { Metadata } from "next";
 import { getContent } from "@/lib/store";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AdUnit } from "@/components/ads/ad-unit";
+import { ContentAd } from "@/components/ads/ad-unit";
+import { SITE, titleForStream, findClassBySlugOrId, findStreamBySlugOrId, classUrl, streamUrl, subjectUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(props: PageProps<"/classes/[classId]/[streamId]">): Promise<Metadata> {
   const { classId, streamId } = await props.params;
   const content = await getContent();
-  const cls = content.classes.find((c) => c.id === classId);
-  const stream = content.streams.find((s) => s.id === streamId);
-  return { title: stream ? `${stream.name} – ${cls?.name ?? ""}` : "Stream" };
+  const cls = findClassBySlugOrId(content.classes, classId);
+  if (!cls) return { title: "Stream Notes NEB" };
+  const stream = findStreamBySlugOrId(content.streams.filter((s) => s.classId === cls.id), streamId);
+  if (!stream) return { title: "Stream Notes NEB" };
+  return {
+    title: titleForStream(stream.name, cls.name),
+    description: `${stream.name} notes ${cls.name} NEB Nepal - all ${stream.name} subjects, chapters free notes & past papers 2082.`,
+    alternates: { canonical: `${SITE}${streamUrl(cls, stream)}` },
+    openGraph: { title: titleForStream(stream.name, cls.name), url: `${SITE}${streamUrl(cls, stream)}` },
+  };
 }
 
 export default async function StreamPage(props: PageProps<"/classes/[classId]/[streamId]">) {
   const { classId, streamId } = await props.params;
   const content = await getContent();
-  const cls = content.classes.find((c) => c.id === classId);
-  const stream = content.streams.find((s) => s.id === streamId && s.classId === classId);
-  if (!cls || !stream) notFound();
+  const cls = findClassBySlugOrId(content.classes, classId);
+  if (!cls) notFound();
+  const stream = findStreamBySlugOrId(content.streams.filter((s) => s.classId === cls.id), streamId);
+  if (!stream) notFound();
 
   const streamSubjects = content.subjects
     .filter((s) => s.streamId === stream.id)
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.createdAt - b.createdAt)
     .map((subject) => {
       const chapters = content.chapters.filter((c) => c.subjectId === subject.id);
       const chapterIds = chapters.map((c) => c.id);
@@ -37,11 +47,11 @@ export default async function StreamPage(props: PageProps<"/classes/[classId]/[s
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      {/* Breadcrumb - NEB style */}
+      {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/" className="transition-colors hover:text-primary">Home</Link>
         <ChevronRight className="h-3 w-3 text-muted-foreground/60" />
-        <Link href={`/classes/${classId}`} className="transition-colors hover:text-primary">{cls.name}</Link>
+        <Link href={classUrl(cls)} className="transition-colors hover:text-primary">{cls.name}</Link>
         <ChevronRight className="h-3 w-3 text-muted-foreground/60" />
         <span className="text-foreground font-medium">{stream.name}</span>
       </nav>
@@ -53,15 +63,13 @@ export default async function StreamPage(props: PageProps<"/classes/[classId]/[s
             <Layers className="h-7 w-7" />
           </span>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">{stream.name}</h1>
-            {stream.description && (
-              <p className="mt-1 text-sm text-muted-foreground">{stream.description}</p>
-            )}
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">{stream.name} Notes {cls.name} - NEB</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{stream.description || `All ${stream.name} subjects ${cls.name} NEB notes Nepal - NEB 2082 curriculum.`}</p>
           </div>
         </div>
       </header>
 
-      <AdUnit slot="stream-top" className="max-w-3xl" />
+      <ContentAd />
 
       {streamSubjects.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
@@ -73,12 +81,17 @@ export default async function StreamPage(props: PageProps<"/classes/[classId]/[s
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {streamSubjects.map(({ subject, chapters, notes, questions, categories }) => (
-            <Link key={subject.id} href={`/classes/${classId}/${streamId}/${subject.id}`} className="group">
-              <Card className="h-full bg-[#f2f2f2] transition-all hover:bg-[#e0e0e0] hover:shadow-md dark:bg-card dark:hover:bg-accent/20 border-transparent">
+            <Link key={subject.id} href={subjectUrl(cls, stream, subject)} className="group">
+              <Card className="h-full border-transparent">
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between">
-                    <h2 className="text-base font-bold text-primary group-hover:underline">{subject.name}</h2>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--md-shape-medium)]" style={{ background: "var(--md-primary-container)", color: "var(--md-primary)" }}>
+                        <BookOpen className="h-5 w-5" />
+                      </span>
+                      <h2 className="md-title-large" style={{ color: "var(--md-on-surface)" }}>{subject.name}</h2>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
                   </div>
                   {subject.description && (
                     <p className="mt-1 text-sm text-muted-foreground">{subject.description}</p>

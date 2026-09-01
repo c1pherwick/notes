@@ -3,6 +3,7 @@ export interface ClassRoom {
   name: string;
   description?: string;
   createdAt: number;
+  position?: number;
 }
 
 /** A stream (e.g. "Science", "Commerce", "Arts") groups subjects inside a class. */
@@ -12,6 +13,7 @@ export interface Stream {
   name: string;
   description?: string;
   createdAt: number;
+  position?: number;
 }
 
 export interface Subject {
@@ -21,6 +23,7 @@ export interface Subject {
   name: string;
   description?: string;
   createdAt: number;
+  position?: number;
 }
 
 export interface Chapter {
@@ -29,6 +32,7 @@ export interface Chapter {
   name: string;
   description?: string;
   createdAt: number;
+  position?: number;
 }
 
 /** A category groups notes / content inside a chapter (e.g. "Short Questions", "Formulas"). */
@@ -37,6 +41,7 @@ export interface Category {
   chapterId: string;
   name: string;
   createdAt: number;
+  position?: number;
 }
 
 export type NoteKind = "text" | "drive" | "both";
@@ -53,6 +58,8 @@ export interface Note {
   driveUrl?: string;
   /** Whether the note is visible on the public site. Defaults to published when absent. */
   published?: boolean;
+  /** Display order within the chapter (DB-backed). */
+  position?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -89,6 +96,8 @@ export interface Question {
   driveUrl?: string;
   /** Free-form tags, e.g. "Model Question", "Board Exam 2080" */
   tags: string[];
+  /** Display order within the chapter+kind group (DB-backed). */
+  position?: number;
   createdAt: number;
 }
 

@@ -1,5 +1,6 @@
 import { FileText, ExternalLink } from "lucide-react";
 import { cn, driveOpenUrl, drivePreviewSrc } from "@/lib/utils";
+import { trackNoteDriveOpen } from "@/lib/analytics";
 
 function renderInline(text: string, keyBase: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
@@ -92,6 +93,7 @@ export function DriveEmbed({ url }: { url: string }) {
             href={url}
             target="_blank"
             rel="noreferrer"
+            onClick={() => trackNoteDriveOpen({ noteId: "", noteTitle: url })}
             className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline"
           >
             Open <ExternalLink className="h-3.5 w-3.5" />
@@ -116,6 +118,7 @@ export function DriveEmbed({ url }: { url: string }) {
         href={url}
         target="_blank"
         rel="noreferrer"
+        onClick={() => trackNoteDriveOpen({ noteId: "", noteTitle: url })}
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
       >
         <ExternalLink className="h-3.5 w-3.5" />

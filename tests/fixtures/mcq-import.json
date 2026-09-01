@@ -1,0 +1,45 @@
+[
+  {
+    "prompt": "What is the SI unit of force?",
+    "explanation": "Force = mass × acceleration. The SI unit is Newton (N).",
+    "marks": 1,
+    "year": "2081",
+    "tags": ["NEB", "Physics"],
+    "kind": "mcq",
+    "answer": "B",
+    "options": [
+      {"key": "A", "text": "Joule"},
+      {"key": "B", "text": "Newton"},
+      {"key": "C", "text": "Watt"},
+      {"key": "D", "text": "Pascal"}
+    ]
+  },
+  {
+    "prompt": "What is the formula for kinetic energy?",
+    "explanation": "KE = ½mv²",
+    "marks": 1,
+    "year": "2080",
+    "tags": ["NEB", "Physics"],
+    "kind": "mcq",
+    "answer": "A",
+    "options": [
+      {"key": "A", "text": "½mv²"},
+      {"key": "B", "text": "mv"},
+      {"key": "C", "text": "mgh"},
+      {"key": "D", "text": "F×d"}
+    ]
+  },
+  {
+    "prompt": "Which law states F=ma?",
+    "marks": 1,
+    "tags": ["Physics"],
+    "kind": "mcq",
+    "answer": "C",
+    "options": [
+      {"key": "A", "text": "First Law"},
+      {"key": "B", "text": "Third Law"},
+      {"key": "C", "text": "Second Law"},
+      {"key": "D", "text": "Law of Gravitation"}
+    ]
+  }
+]

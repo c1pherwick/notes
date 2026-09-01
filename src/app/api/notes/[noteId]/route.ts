@@ -13,10 +13,13 @@ export async function PATCH(
   if (!body.title?.trim()) {
     return json({ ok: false, error: "Note title is required." }, 400);
   }
+  if (!body.chapterId) {
+    return json({ ok: false, error: "Note chapterId is required." }, 400);
+  }
   return respond(
     await saveNote({
       id: noteId,
-      chapterId: body.chapterId!,
+      chapterId: body.chapterId,
       categoryId: body.categoryId || undefined,
       title: body.title.trim(),
       kind: body.kind ?? "text",

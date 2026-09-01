@@ -2,41 +2,31 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getContent } from "@/lib/store";
 import { isAdmin } from "@/lib/auth";
-import { AdminLogin } from "@/components/admin/admin-login";
-import { AdminDashboard } from "@/components/admin/admin-dashboard";
+import { AdminLoginForm } from "@/components/admin/admin-login";
+import AdminDashboard from "@/components/admin/admin-dashboard";
+import { findClassBySlugOrId, findStreamBySlugOrId, findSubjectBySlugOrId, findChapterBySlugOrId } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Content Admin", robots: { index: false, follow: false } };
 
-export const metadata: Metadata = {
-  title: "Content Admin",
-  robots: { index: false, follow: false },
-};
-
-// /admin/{classId}/{subjectId}/{chapterId} — the admin panel is URL-driven:
-// each level of the drill-down is a real path. Invalid chains 404.
-export default async function AdminSegmentPage({
-  params,
-}: PageProps<"/admin/[...segments]">) {
+export default async function AdminSegmentPage({ params }: PageProps<"/admin/[...segments]">) {
   const admin = await isAdmin();
-  if (!admin) {
-    return <AdminLogin />;
-  }
+  if (!admin) return <AdminLoginForm />;
+
   const content = await getContent();
   const { segments } = await params;
+  const [classSlug, streamSlug, subjectSlug, chapterSlug] = segments;
 
-  const [classId = "", subjectId = "", chapterId = ""] = segments;
-  const cls = content.classes.find((c) => c.id === classId);
-  const subject = cls
-    ? content.subjects.find((s) => s.id === subjectId && s.classId === cls.id)
-    : null;
-  const chapter = subject
-    ? content.chapters.find((c) => c.id === chapterId && c.subjectId === subject.id)
-    : null;
+  // Validate each segment exists (accept both slug and raw ID for backward compat)
+  const cls = classSlug ? findClassBySlugOrId(content.classes, classSlug) : undefined;
+  if (classSlug && !cls) notFound();
+  const stream = streamSlug && cls ? findStreamBySlugOrId(content.streams.filter((s) => s.classId === cls.id), streamSlug) : undefined;
+  if (streamSlug && !stream) notFound();
+  const subject = subjectSlug && cls ? findSubjectBySlugOrId(content.subjects.filter((s) => s.classId === cls.id), subjectSlug) : undefined;
+  if (subjectSlug && !subject) notFound();
+  const chapter = chapterSlug && subject ? findChapterBySlugOrId(content.chapters.filter((c) => c.subjectId === subject.id), chapterSlug) : undefined;
+  if (chapterSlug && !chapter) notFound();
+  if (segments.length > 4) notFound();
 
-  if (classId && !cls) notFound();
-  if (subjectId && !subject) notFound();
-  if (chapterId && !chapter) notFound();
-  if (segments.length > 3) notFound();
-
-  return <AdminDashboard initial={content} />;
+  return <AdminDashboard />;
 }

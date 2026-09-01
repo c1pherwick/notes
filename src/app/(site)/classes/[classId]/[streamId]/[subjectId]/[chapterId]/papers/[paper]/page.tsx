@@ -8,7 +8,7 @@ import type { Question } from "@/lib/types";
 import { driveOpenUrl, slugify } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { PrintButton } from "@/components/print-button";
-import { AdUnit } from "@/components/ads/ad-unit";
+import { ContentAd } from "@/components/ads/ad-unit";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,15 @@ type PaperPageProps = { params: Promise<PaperParams> };
 export async function generateMetadata({ params }: PaperPageProps): Promise<Metadata> {
   const p = await params;
   const paper = await resolvePaper(p);
-  return { title: paper ? paper.name : "Question Paper" };
+  if (!paper) return { title: "Question Paper NEB Notes | NEB Notes" };
+  const content = await getContent();
+  const cls = content.classes.find((c) => c.id === paper.classId);
+  return {
+    title: `${paper.name} - ${paper.chapter.name} ${paper.subject.name} ${cls?.name ?? ""} NEB Past Paper | NEB Notes`,
+    description: `${paper.name} for ${paper.chapter.name} ${paper.subject.name} ${cls?.name ?? ""} NEB - model & past paper questions with answers, nebnotes.tech.`,
+    alternates: { canonical: `https://nebnotes.tech/classes/${paper.classId}/${paper.streamId}/${paper.subject.id}/${paper.chapter.id}/papers/${p.paper}` },
+    openGraph: { title: `${paper.name} - ${paper.subject.name} NEB`, url: `https://nebnotes.tech/classes/${paper.classId}/${paper.streamId}/${paper.subject.id}/${paper.chapter.id}/papers/${p.paper}` },
+  };
 }
 
 async function resolvePaper(
@@ -97,7 +105,7 @@ export default async function PaperPage({ params }: PaperPageProps) {
 
         <article className="overflow-hidden rounded-2xl border bg-card shadow-sm">
           {/* Header */}
-          <header className="border-b bg-[#f9f9f9] p-6 dark:bg-card sm:p-8">
+          <header className="border-b p-6 sm:p-8" style={{ background: "var(--md-surface-container-lowest)" }}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -134,7 +142,7 @@ export default async function PaperPage({ params }: PaperPageProps) {
             </div>
           </header>
 
-          <AdUnit slot="paper-top" className="max-w-3xl" />
+          <ContentAd />
 
           {/* Questions */}
           <div className="p-6 sm:p-8">
@@ -189,7 +197,7 @@ export default async function PaperPage({ params }: PaperPageProps) {
           </div>
 
           {/* Footer */}
-          <footer className="flex items-center justify-between gap-3 border-t bg-[#f9f9f9] p-5 dark:bg-card">
+          <footer className="flex items-center justify-between gap-3 border-t p-5" style={{ background: "var(--md-surface-container-lowest)" }}>
             <p className="text-xs text-muted-foreground">
               {subject.name} · {chapter.name}
             </p>
