@@ -24,7 +24,6 @@ npm run dev        # http://localhost:3000
 ## Admin
 
 Open `/admin` and log in — the admin panel is **hidden** from the public site (no link anywhere;
-only reachable by typing the URL). The default password is `admin123` — set your own:
 
 ```bash
 ADMIN_PASSWORD="your-secret-password" npm run dev
